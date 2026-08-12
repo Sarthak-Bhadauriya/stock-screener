@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EquityPulse Real-Time Stock Screener
 
-## Getting Started
+A production-grade real-time stock screener application built for the "Screener Wars: The Brokerage Battle" challenge. This platform handles a live universe of 5,000+ stocks, featuring sub-200ms filter response times, interactive candlestick charting, and real-time WebSocket price updates using an advanced React performance architecture.
 
-First, run the development server:
+## 🚀 Key Features
+- **Virtual Scrolling Data Grid:** Renders 5,000+ rows smoothly at 60 FPS using TanStack Virtual.
+- **Advanced Filter Engine:** Compose custom screening queries using over 30 fundamental and technical criteria with combinatorial AND/OR logic.
+- **Real-Time Data (WebSocket):** Live simulated price updates powered by a geometric Brownian motion simulator, with batch updates and flash animations.
+- **Interactive Financial Charting:** Lightweight-charts integration featuring candlestick rendering and mathematical indicators (SMA, EMA, Bollinger Bands, RSI, Volume Profile).
+- **Keyboard Navigation & Command Palette:** Bloomberg-terminal inspired keyboard-first design for power users.
 
+## 🏗 Architecture Overview
+
+This project heavily leverages separating Server State (React Query), Client State (Zustand), and Real-Time State (Zustand with Immer) to maintain high performance.
+
+For detailed architecture diagrams, component hierarchies, and technology decision logs, please read our [ARCHITECTURE.md](./ARCHITECTURE.md) and [PERFORMANCE_REPORT.md](./PERFORMANCE_REPORT.md). For corrections to the original PDF specifications, see [ERRATA.md](./ERRATA.md).
+
+## 🛠 Setup Instructions
+
+### Prerequisites
+- Node.js 20 LTS or higher
+- npm, yarn, or pnpm
+
+### 1. Clone the repository
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/ZethetaIntern/[your-repo-name].git
+cd stock-screener
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Install Dependencies
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Environment Variables
+Create a `.env.local` file in the root directory:
+```env
+NEXT_PUBLIC_WS_URL=ws://localhost:3000/api/realtime
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 4. Run the Development Server
+```bash
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Learn More
+## 🧪 Available Scripts
 
-To learn more about Next.js, take a look at the following resources:
+- `npm run dev`: Starts the Next.js development server.
+- `npm run build`: Creates an optimized production build.
+- `npm run start`: Starts the production server.
+- `npm run lint`: Runs ESLint to ensure code quality.
+- `npm run test`: Executes the Vitest suite (aiming for >70% coverage).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 📚 Known Limitations & Future Improvements
+- **Live Market Data Integration:** Currently powered by mock mathematical simulations. Future builds should integrate directly with real NSE/BSE tick feeds.
+- **Server-Side Filtering:** Moving the filter engine execution to the backend/database level via SQL queries would allow handling universes larger than 50,000 stocks.
+- **Advanced Charting Tools:** Adding custom user drawings (trendlines, fibonacci retracements) on the lightweight-charts instance.
