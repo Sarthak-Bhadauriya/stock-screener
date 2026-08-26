@@ -52,7 +52,7 @@ export function ScreenerShell() {
   const { rows, metrics, totalCount, visibleCount, presets, isLoading } = useStockScreener();
 
   return (
-    <div className="min-h-screen bg-app-surface px-4 py-6 text-slate-900 md:px-6 xl:px-8">
+    <div className="min-h-screen bg-app-surface px-4 py-6 text-slate-900 dark:text-slate-50 md:px-6 xl:px-8">
       <div className="mx-auto max-w-[1680px] space-y-6">
         <ScreenerHeader
           totalCount={totalCount}
