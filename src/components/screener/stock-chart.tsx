@@ -53,6 +53,7 @@ function buildOverlaySeries(candles: Candle[]) {
 export function StockChart({ symbol }: { symbol: string | null }) {
   const isChartFullscreen = useStockStore((state) => state.isChartFullscreen);
   const toggleChartFullscreen = useStockStore((state) => state.toggleChartFullscreen);
+  const theme = useStockStore((state) => state.theme);
   const livePrice = useStockStore((state) => (symbol ? state.livePrices[symbol] : undefined));
   const chartRef = useRef<HTMLDivElement | null>(null);
   const rsiRef = useRef<HTMLDivElement | null>(null);
@@ -128,35 +129,40 @@ export function StockChart({ symbol }: { symbol: string | null }) {
       return;
     }
 
+    const isDark = theme === "dark";
+    const chartBg = isDark ? "#0f172a" : "#ffffff";
+    const textColor = isDark ? "#94a3b8" : "#475569";
+    const gridColor = isDark ? "#1e293b" : "#e2e8f0";
+
     const chart = createChart(container, {
       width: container.clientWidth,
       height: isChartFullscreen ? 520 : 360,
       layout: {
-        background: { type: ColorType.Solid, color: "#ffffff" },
-        textColor: "#475569",
+        background: { type: ColorType.Solid, color: chartBg },
+        textColor: textColor,
       },
       grid: {
-        vertLines: { color: "#e2e8f0" },
-        horzLines: { color: "#f1f5f9" },
+        vertLines: { color: gridColor },
+        horzLines: { color: isDark ? "#1e293b" : "#f1f5f9" },
       },
       crosshair: { mode: CrosshairMode.Normal },
-      rightPriceScale: { borderColor: "#e2e8f0" },
-      timeScale: { borderColor: "#e2e8f0", timeVisible: true },
+      rightPriceScale: { borderColor: gridColor },
+      timeScale: { borderColor: gridColor, timeVisible: true },
     });
 
     const rsiChart = createChart(rsiContainer, {
       width: rsiContainer.clientWidth,
       height: 120,
       layout: {
-        background: { type: ColorType.Solid, color: "#ffffff" },
-        textColor: "#64748b",
+        background: { type: ColorType.Solid, color: chartBg },
+        textColor: textColor,
       },
       grid: {
-        vertLines: { color: "#f1f5f9" },
-        horzLines: { color: "#f8fafc" },
+        vertLines: { color: isDark ? "#1e293b" : "#f1f5f9" },
+        horzLines: { color: isDark ? "#0f172a" : "#f8fafc" },
       },
-      rightPriceScale: { borderColor: "#e2e8f0" },
-      timeScale: { borderColor: "#e2e8f0", visible: false },
+      rightPriceScale: { borderColor: gridColor },
+      timeScale: { borderColor: gridColor, visible: false },
     });
 
     const candleSeries = chart.addCandlestickSeries({
@@ -247,13 +253,13 @@ export function StockChart({ symbol }: { symbol: string | null }) {
       chart.remove();
       rsiChart.remove();
     };
-  }, [indicators, isChartFullscreen, overlaySeries, renderedCandles]);
+  }, [indicators, isChartFullscreen, overlaySeries, renderedCandles, theme]);
 
   if (!symbol) {
     return (
-      <section className="grid min-h-[32rem] place-items-center rounded-[2rem] border border-dashed border-slate-300 bg-white p-6 text-center text-slate-500 shadow-sm">
+      <section className="grid min-h-[32rem] place-items-center rounded-[2rem] border border-dashed border-slate-300 bg-white dark:bg-slate-900 p-6 text-center text-slate-500 dark:text-slate-400 shadow-sm">
         <div>
-          <h2 className="text-xl font-semibold text-slate-900">Interactive chart</h2>
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-50">Interactive chart</h2>
           <p className="mt-2 max-w-sm">
             Select a stock row from the screener grid to open its candlestick chart,
             indicator overlays, and fundamentals.
@@ -269,18 +275,18 @@ export function StockChart({ symbol }: { symbol: string | null }) {
       ref={panelRef}
       tabIndex={0}
       className={cn(
-        "rounded-[2rem] border border-slate-200 bg-white p-4 shadow-sm outline-none",
+        "rounded-[2rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm outline-none",
         isChartFullscreen && "col-span-full",
       )}
     >
-      <div className="flex flex-col gap-4 border-b border-slate-100 pb-4">
+      <div className="flex flex-col gap-4 border-b border-slate-100 dark:border-slate-800/50 pb-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.24em] text-slate-500">Selected stock</p>
-            <h2 className="text-2xl font-semibold text-slate-900">
+            <p className="text-xs uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">Selected stock</p>
+            <h2 className="text-2xl font-semibold text-slate-900 dark:text-slate-50">
               {stockQuery.data?.symbol} · {stockQuery.data?.companyName}
             </h2>
-            <div className="mt-2 flex flex-wrap gap-3 text-sm text-slate-500">
+            <div className="mt-2 flex flex-wrap gap-3 text-sm text-slate-500 dark:text-slate-400">
               <span>{stockQuery.data?.sector}</span>
               <span>{stockQuery.data?.industry}</span>
               <span>{stockQuery.data?.marketCapCategory}</span>
@@ -296,7 +302,7 @@ export function StockChart({ symbol }: { symbol: string | null }) {
                   "rounded-full border px-3 py-1 text-sm",
                   timeframe === value
                     ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-slate-200 text-slate-700",
+                    : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300",
                 )}
                 onClick={() => setTimeframe(value)}
               >
@@ -305,7 +311,7 @@ export function StockChart({ symbol }: { symbol: string | null }) {
             ))}
             <button
               type="button"
-              className="rounded-full border border-slate-200 px-3 py-1 text-sm text-slate-700"
+              className="rounded-full border border-slate-200 dark:border-slate-800 px-3 py-1 text-sm text-slate-700 dark:text-slate-300"
               onClick={toggleChartFullscreen}
             >
               {isChartFullscreen ? "Exit Full Screen" : "Full Screen"}
@@ -314,27 +320,27 @@ export function StockChart({ symbol }: { symbol: string | null }) {
         </div>
 
         <div className="grid gap-3 md:grid-cols-4">
-          <div className="rounded-2xl bg-slate-50 px-4 py-3">
-            <div className="text-xs uppercase tracking-[0.2em] text-slate-500">Current price</div>
-            <div className="mt-1 text-xl font-semibold text-slate-900">
+          <div className="rounded-2xl bg-slate-50 dark:bg-slate-900 px-4 py-3">
+            <div className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Current price</div>
+            <div className="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-50">
               {formatInr(livePrice?.price ?? stockQuery.data?.lastPrice ?? 0)}
             </div>
           </div>
-          <div className="rounded-2xl bg-slate-50 px-4 py-3">
-            <div className="text-xs uppercase tracking-[0.2em] text-slate-500">Day change</div>
-            <div className="mt-1 text-xl font-semibold text-slate-900">
+          <div className="rounded-2xl bg-slate-50 dark:bg-slate-900 px-4 py-3">
+            <div className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Day change</div>
+            <div className="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-50">
               {formatPercent(stockQuery.data?.dayChangePercent ?? 0)}
             </div>
           </div>
-          <div className="rounded-2xl bg-slate-50 px-4 py-3">
-            <div className="text-xs uppercase tracking-[0.2em] text-slate-500">Market cap</div>
-            <div className="mt-1 text-xl font-semibold text-slate-900">
+          <div className="rounded-2xl bg-slate-50 dark:bg-slate-900 px-4 py-3">
+            <div className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Market cap</div>
+            <div className="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-50">
               {formatCrore(stockQuery.data?.marketCapCr ?? 0)}
             </div>
           </div>
-          <div className="rounded-2xl bg-slate-50 px-4 py-3">
-            <div className="text-xs uppercase tracking-[0.2em] text-slate-500">History window</div>
-            <div className="mt-1 text-xl font-semibold text-slate-900">
+          <div className="rounded-2xl bg-slate-50 dark:bg-slate-900 px-4 py-3">
+            <div className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">History window</div>
+            <div className="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-50">
               {TIMEFRAME_WINDOWS[timeframe]} bars
             </div>
           </div>
@@ -350,7 +356,7 @@ export function StockChart({ symbol }: { symbol: string | null }) {
               "rounded-full border px-3 py-1 text-sm capitalize",
               indicators[key]
                 ? "border-slate-900 bg-slate-900 text-white"
-                : "border-slate-200 text-slate-600",
+                : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400",
             )}
             onClick={() =>
               setIndicators((current) => ({
@@ -365,10 +371,10 @@ export function StockChart({ symbol }: { symbol: string | null }) {
       </div>
 
       <div className="relative mt-5">
-        <div ref={chartRef} className="w-full overflow-hidden rounded-3xl border border-slate-200" />
+        <div ref={chartRef} className="w-full overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800" />
         {tooltip.open ? (
           <div
-            className="pointer-events-none absolute rounded-2xl border border-slate-200 bg-white/95 px-3 py-2 text-xs text-slate-700 shadow-lg"
+            className="pointer-events-none absolute rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 px-3 py-2 text-xs text-slate-700 dark:text-slate-300 shadow-lg"
             style={{ left: tooltip.left, top: tooltip.top }}
           >
             <div>{tooltip.timeText}</div>
@@ -393,28 +399,28 @@ export function StockChart({ symbol }: { symbol: string | null }) {
         ) : null}
       </div>
 
-      <div ref={rsiRef} className="mt-4 overflow-hidden rounded-3xl border border-slate-200" />
+      <div ref={rsiRef} className="mt-4 overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800" />
 
       <div className="mt-5 grid gap-4 lg:grid-cols-3">
-        <div className="rounded-3xl border border-slate-200 p-4">
-          <h3 className="text-sm font-semibold text-slate-900">Indicator settings</h3>
-          <p className="mt-1 text-sm text-slate-500">
+        <div className="rounded-3xl border border-slate-200 dark:border-slate-800 p-4">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">Indicator settings</h3>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Default parameters match the brief: SMA 20/50/200, EMA 12/26, Bollinger 20/2,
             RSI 14, and Volume Profile 30 buckets.
           </p>
         </div>
-        <div className="rounded-3xl border border-slate-200 p-4">
-          <h3 className="text-sm font-semibold text-slate-900">Fundamentals</h3>
-          <div className="mt-3 space-y-2 text-sm text-slate-600">
+        <div className="rounded-3xl border border-slate-200 dark:border-slate-800 p-4">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">Fundamentals</h3>
+          <div className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-400">
             <div>ROE: {formatPercent(fundamentalsQuery.data?.ratios.roe ?? 0)}</div>
             <div>ROCE: {formatPercent(fundamentalsQuery.data?.ratios.roce ?? 0)}</div>
             <div>Debt / Equity: {fundamentalsQuery.data?.ratios.debtToEquity ?? 0}</div>
             <div>Dividend Yield: {formatPercent(fundamentalsQuery.data?.ratios.dividendYield ?? 0)}</div>
           </div>
         </div>
-        <div className="rounded-3xl border border-slate-200 p-4">
-          <h3 className="text-sm font-semibold text-slate-900">Technical snapshot</h3>
-          <div className="mt-3 space-y-2 text-sm text-slate-600">
+        <div className="rounded-3xl border border-slate-200 dark:border-slate-800 p-4">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">Technical snapshot</h3>
+          <div className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-400">
             <div>RSI 14: {stockQuery.data?.rsi14 ?? 0}</div>
             <div>MACD: {stockQuery.data?.macdSignal ?? "-"}</div>
             <div>Price vs SMA 50: {stockQuery.data?.priceVsSma50 ?? "-"}</div>

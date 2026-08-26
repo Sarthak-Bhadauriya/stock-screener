@@ -31,6 +31,7 @@ interface StockStoreState {
   activeCell: ActiveCell | null;
   isShortcutModalOpen: boolean;
   metrics: ScreenerMetrics | null;
+  theme: "light" | "dark";
   setSearchTerm: (value: string) => void;
   upsertFilter: (filter: ActiveFilter) => void;
   setFilters: (filters: ActiveFilter[]) => void;
@@ -48,6 +49,7 @@ interface StockStoreState {
   setActiveCell: (cell: ActiveCell | null) => void;
   setShortcutModalOpen: (value: boolean) => void;
   setMetrics: (metrics: ScreenerMetrics) => void;
+  setTheme: (theme: "light" | "dark") => void;
 }
 
 export const useStockStore = create<StockStoreState>()(
@@ -70,6 +72,7 @@ export const useStockStore = create<StockStoreState>()(
       activeCell: null,
       isShortcutModalOpen: false,
       metrics: null,
+      theme: "light",
       setSearchTerm: (value) =>
         set((state) => {
           state.searchTerm = value;
@@ -197,6 +200,10 @@ export const useStockStore = create<StockStoreState>()(
         set((state) => {
           state.metrics = metrics;
         }),
+      setTheme: (theme) =>
+        set((state) => {
+          state.theme = theme;
+        }),
     })),
     {
       name: "stock-screener-preferences",
@@ -204,6 +211,7 @@ export const useStockStore = create<StockStoreState>()(
         watchlist: state.watchlist,
         pinnedColumns: state.pinnedColumns,
         sortConfig: state.sortConfig,
+        theme: state.theme,
       }),
     },
   ),

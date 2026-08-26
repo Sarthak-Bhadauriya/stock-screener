@@ -45,7 +45,7 @@ function RangeFilter({ definition, activeFilter }: { definition: FilterDefinitio
 
   return (
     <div className="space-y-2">
-      <label className="text-sm font-medium text-slate-700">{definition.label}</label>
+      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{definition.label}</label>
       <div className="grid grid-cols-2 gap-2">
         <input
           aria-label={`${definition.label} minimum`}
@@ -54,7 +54,7 @@ function RangeFilter({ definition, activeFilter }: { definition: FilterDefinitio
           max={definition.max}
           value={value[0] ?? ""}
           placeholder="Min"
-          className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+          className="rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2 text-sm dark:bg-slate-900/50 dark:text-slate-50"
           onChange={(event) => setPart(0, event.target.value)}
         />
         <input
@@ -64,7 +64,7 @@ function RangeFilter({ definition, activeFilter }: { definition: FilterDefinitio
           max={definition.max}
           value={value[1] ?? ""}
           placeholder="Max"
-          className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+          className="rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2 text-sm dark:bg-slate-900/50 dark:text-slate-50"
           onChange={(event) => setPart(1, event.target.value)}
         />
       </div>
@@ -120,10 +120,10 @@ function MultiSelectFilter({
 
   return (
     <div className="space-y-2">
-      <label className="text-sm font-medium text-slate-700">{definition.label}</label>
-      <div className="max-h-40 space-y-2 overflow-y-auto rounded-2xl border border-slate-200 p-3">
+      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{definition.label}</label>
+      <div className="max-h-40 space-y-2 overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 p-3">
         {definition.options?.map((option) => (
-          <label key={option} className="flex items-center gap-2 text-sm text-slate-600">
+          <label key={option} className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
             <input
               type="checkbox"
               checked={selected.has(option)}
@@ -150,7 +150,7 @@ function SingleSelectFilter({
 
   return (
     <div className="space-y-2">
-      <label className="text-sm font-medium text-slate-700">{definition.label}</label>
+      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{definition.label}</label>
       <div className="grid gap-2">
         {definition.options?.map((option) => (
           <label
@@ -159,7 +159,7 @@ function SingleSelectFilter({
               "rounded-2xl border px-3 py-2 text-sm transition-colors",
               selected === option
                 ? "border-slate-900 bg-slate-900 text-white"
-                : "border-slate-200 bg-white text-slate-600",
+                : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400",
             )}
           >
             <input
@@ -176,7 +176,7 @@ function SingleSelectFilter({
       {selected ? (
         <button
           type="button"
-          className="text-sm text-slate-500 underline underline-offset-4"
+          className="text-sm text-slate-500 dark:text-slate-400 underline underline-offset-4"
           onClick={() => removeFilter(definition.field)}
         >
           Clear
@@ -198,7 +198,7 @@ function BooleanFilter({
   const checked = Boolean(activeFilter?.value);
 
   return (
-    <label className="flex items-center justify-between rounded-2xl border border-slate-200 px-3 py-3 text-sm text-slate-700">
+    <label className="flex items-center justify-between rounded-2xl border border-slate-200 dark:border-slate-800 px-3 py-3 text-sm text-slate-700 dark:text-slate-300">
       <span>{definition.label}</span>
       <input
         type="checkbox"
@@ -222,7 +222,7 @@ function ActiveFilterChip({ filter }: { filter: ActiveFilter }) {
   return (
     <button
       type="button"
-      className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-700"
+      className="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs text-slate-700 dark:text-slate-300"
       onClick={() => removeFilter(filter.id)}
     >
       {filter.label} ×
@@ -253,14 +253,14 @@ export function FilterPanel({
       id="filter-panel"
       tabIndex={0}
       className={cn(
-        "rounded-[2rem] border border-slate-200 bg-white p-4 shadow-sm transition-all duration-300",
+        "rounded-[2rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm transition-all duration-300",
         isFilterPanelCollapsed ? "w-full lg:w-24" : "w-full lg:w-80",
       )}
     >
       <div className="flex items-center justify-between gap-3">
         <div className={cn(isFilterPanelCollapsed && "lg:hidden")}>
-          <h2 className="text-lg font-semibold text-slate-900">Filters</h2>
-          <p className="text-sm text-slate-500">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Filters</h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Showing {visibleCount.toLocaleString("en-IN")} of {totalCount.toLocaleString("en-IN")} stocks
           </p>
         </div>
@@ -272,7 +272,7 @@ export function FilterPanel({
       {isFilterPanelCollapsed ? (
         <div className="mt-6 hidden gap-3 lg:grid">
           {categories.map((category) => (
-            <div key={category} className="rounded-2xl border border-slate-200 bg-slate-50 px-2 py-4 text-center text-xs text-slate-600">
+            <div key={category} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-2 py-4 text-center text-xs text-slate-600 dark:text-slate-400">
               {category.slice(0, 3)}
             </div>
           ))}
@@ -285,7 +285,7 @@ export function FilterPanel({
               type="search"
               value={searchTerm}
               placeholder="Search symbol, company, sector..."
-              className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
+              className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3 text-sm dark:bg-slate-900/50 dark:text-slate-50"
               onChange={(event) => setSearchTerm(event.target.value)}
             />
             <div className="flex flex-wrap gap-2">
@@ -293,21 +293,9 @@ export function FilterPanel({
                 <ActiveFilterChip key={filter.id} filter={filter} />
               ))}
             </div>
-            <div className="flex flex-wrap gap-2">
-              {presets.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-700"
-                  onClick={() => setFilters(preset.filters)}
-                >
-                  {preset.name}
-                </button>
-              ))}
-            </div>
             <button
               type="button"
-              className="rounded-full border border-slate-200 px-3 py-1 text-sm text-slate-600"
+              className="rounded-full border border-slate-200 dark:border-slate-800 px-3 py-1 text-sm text-slate-600 dark:text-slate-400"
               onClick={clearAllFilters}
             >
               Clear All Filters
@@ -316,8 +304,8 @@ export function FilterPanel({
 
           <div className="mt-6 space-y-4">
             {categories.map((category, index) => (
-              <details key={category} open={index < 2} className="rounded-2xl border border-slate-200 p-3">
-                <summary className="cursor-pointer list-none text-sm font-semibold text-slate-900">
+              <details key={category} open={index < 2} className="rounded-2xl border border-slate-200 dark:border-slate-800 p-3">
+                <summary className="cursor-pointer list-none text-sm font-semibold text-slate-900 dark:text-slate-50">
                   {category}
                 </summary>
                 <div className="mt-4 space-y-5">

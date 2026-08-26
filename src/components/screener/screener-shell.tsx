@@ -15,12 +15,30 @@ const StockChart = dynamic(
   {
     ssr: false,
     loading: () => (
-      <section className="grid min-h-[32rem] place-items-center rounded-[2rem] border border-slate-200 bg-white shadow-sm">
-        <div className="text-sm text-slate-500">Loading chart module...</div>
+      <section className="grid min-h-[32rem] place-items-center rounded-[2rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+        <div className="text-sm text-slate-500 dark:text-slate-400">Loading chart module...</div>
       </section>
     ),
   },
 );
+
+function DataGridSkeleton() {
+  return (
+    <div className="rounded-[2rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-6 overflow-hidden min-h-[38rem]">
+      <div className="h-6 w-48 bg-slate-200 dark:bg-slate-800 rounded animate-pulse mb-8"></div>
+      <div className="space-y-6">
+        {Array.from({ length: 12 }).map((_, i) => (
+          <div key={i} className="flex gap-4">
+            <div className="h-8 w-1/3 bg-slate-100 dark:bg-slate-800/50 rounded animate-pulse"></div>
+            <div className="h-8 w-1/4 bg-slate-100 dark:bg-slate-800/50 rounded animate-pulse"></div>
+            <div className="h-8 w-1/4 bg-slate-100 dark:bg-slate-800/50 rounded animate-pulse"></div>
+            <div className="h-8 w-1/6 bg-slate-100 dark:bg-slate-800/50 rounded animate-pulse"></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function ScreenerShell() {
   const isOnline = useOnlineStatus();
@@ -30,6 +48,7 @@ export function ScreenerShell() {
   const isShortcutModalOpen = useStockStore((state) => state.isShortcutModalOpen);
   const setShortcutModalOpen = useStockStore((state) => state.setShortcutModalOpen);
   const isChartFullscreen = useStockStore((state) => state.isChartFullscreen);
+  const setFilters = useStockStore((state) => state.setFilters);
   const { rows, metrics, totalCount, visibleCount, presets, isLoading } = useStockScreener();
 
   return (
@@ -48,14 +67,34 @@ export function ScreenerShell() {
         ) : null}
 
         {isLoading ? (
-          <div className="rounded-[2rem] border border-slate-200 bg-white p-10 text-center text-slate-500 shadow-sm">
-            Loading 5,000+ stock records...
+          <div className="grid gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
+            <div className="rounded-[2rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-6 min-h-[38rem]">
+               <div className="h-6 w-32 bg-slate-200 dark:bg-slate-800 rounded animate-pulse mb-8"></div>
+               <div className="space-y-4">
+                 {Array.from({ length: 8 }).map((_, i) => (
+                   <div key={i} className="h-10 w-full bg-slate-100 dark:bg-slate-800/50 rounded animate-pulse"></div>
+                 ))}
+               </div>
+            </div>
+            <DataGridSkeleton />
           </div>
         ) : (
           <div className="grid gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
             <FilterPanel totalCount={totalCount} visibleCount={visibleCount} presets={presets} />
 
             <div className="space-y-4">
+              <div className="hidden lg:flex overflow-x-auto pb-2 gap-2 hide-scrollbar">
+                {presets.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className="whitespace-nowrap rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm"
+                    onClick={() => setFilters(preset.filters)}
+                  >
+                    {preset.name}
+                  </button>
+                ))}
+              </div>
               <div className="flex gap-2 lg:hidden">
                 <button
                   type="button"

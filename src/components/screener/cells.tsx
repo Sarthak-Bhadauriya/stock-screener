@@ -65,7 +65,7 @@ export const PriceCell = memo(function PriceCell({
       return;
     }
 
-    setFlashClass(value > previous ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700");
+    setFlashClass(value > previous ? "bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400" : "bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-400");
     setPrevious(value);
     const timeoutId = window.setTimeout(() => setFlashClass(""), 300);
     return () => window.clearTimeout(timeoutId);
@@ -123,10 +123,10 @@ export const RSICell = memo(function RSICell({
       className={cn(
         "inline-flex rounded-md px-2 py-1 font-medium",
         value < 30
-          ? "bg-emerald-100 text-emerald-700"
+          ? "bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400"
           : value > 70
-            ? "bg-rose-100 text-rose-700"
-            : "bg-amber-100 text-amber-700",
+            ? "bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-400"
+            : "bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-400",
       )}
     >
       {formatRatio(value)}

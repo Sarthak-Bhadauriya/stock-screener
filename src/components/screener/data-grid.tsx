@@ -47,8 +47,8 @@ function GridHeaderCell({
         ...stickyStyles,
       }}
       className={cn(
-        "flex h-11 items-center border-b border-slate-200 bg-slate-50 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500",
-        pinned && "bg-white",
+        "flex h-11 items-center border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400",
+        pinned && "bg-white dark:bg-slate-900",
         column.getIsLastColumn("left") && "shadow-[8px_0_18px_-18px_rgba(15,23,42,0.35)]",
       )}
       onContextMenu={(event) => onContextMenu(event, column.id)}
@@ -101,8 +101,8 @@ function GridCell({
         ...stickyStyles,
       }}
       className={cn(
-        "flex items-center border-b border-slate-100 px-3 text-sm text-slate-700",
-        pinned && "bg-white",
+        "flex items-center border-b border-slate-100 dark:border-slate-800/50 px-3 text-sm text-slate-700 dark:text-slate-300",
+        pinned && "bg-white dark:bg-slate-900",
         column.getIsLastColumn("left") && "shadow-[8px_0_18px_-18px_rgba(15,23,42,0.35)]",
         active && "outline outline-2 outline-offset-[-2px] outline-slate-900",
       )}
@@ -300,11 +300,11 @@ export function DataGrid({
   };
 
   return (
-    <section className="rounded-[2rem] border border-slate-200 bg-white shadow-sm">
-      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+    <section className="rounded-[2rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/50 px-4 py-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">Screener grid</h2>
-          <p id="grid-status" role="status" aria-live="polite" className="text-sm text-slate-500">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Screener grid</h2>
+          <p id="grid-status" role="status" aria-live="polite" className="text-sm text-slate-500 dark:text-slate-400">
             Showing {rows.length.toLocaleString("en-IN")} stocks. Selected: {selectedSymbol ?? "None"}.
           </p>
         </div>
@@ -326,7 +326,7 @@ export function DataGrid({
         onClick={() => setMenu(null)}
         onKeyDown={handleKeyDown}
       >
-        <div className="sticky top-0 z-30 flex min-w-max bg-white">
+        <div className="sticky top-0 z-30 flex min-w-max bg-white dark:bg-slate-900">
           {table.getHeaderGroups().map((headerGroup) =>
             headerGroup.headers.map((header) => {
               const isSorted =
@@ -351,50 +351,64 @@ export function DataGrid({
         </div>
 
         <div className="relative min-w-max" style={{ height: rowVirtualizer.getTotalSize() }}>
-          {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-            const row = tableRows[virtualRow.index]!;
-            return (
-              <div
-                key={row.id}
-                role="row"
-                aria-rowindex={virtualRow.index + 1}
-                className={cn(
-                  "absolute left-0 top-0 flex w-full min-w-max",
-                  selectedSymbol === row.original.symbol && "bg-slate-50",
-                )}
-                style={{
-                  transform: `translateY(${virtualRow.start}px)`,
-                  height: virtualRow.size,
-                }}
-                onClick={() => setSelectedSymbol(row.original.symbol)}
-              >
-                {row.getVisibleCells().map((cell, columnIndex) => (
-                  <GridCell
-                    key={cell.id}
-                    cell={cell}
-                    rowIndex={virtualRow.index}
-                    colIndex={columnIndex}
-                    active={
-                      activeCell?.rowIndex === virtualRow.index &&
-                      activeCell.columnId === cell.column.id
-                    }
-                    onSelect={() => selectCell(virtualRow.index, cell.column.id)}
-                  />
-                ))}
+          {tableRows.length === 0 ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center p-10 text-center">
+              <div className="mb-4 rounded-full bg-slate-50 dark:bg-slate-800 p-4">
+                <svg className="h-8 w-8 text-slate-400 dark:text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
               </div>
-            );
-          })}
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">No stocks match your criteria</h3>
+              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                Try adjusting your filters or clearing them to see more results.
+              </p>
+            </div>
+          ) : (
+            rowVirtualizer.getVirtualItems().map((virtualRow) => {
+              const row = tableRows[virtualRow.index]!;
+              return (
+                <div
+                  key={row.id}
+                  role="row"
+                  aria-rowindex={virtualRow.index + 1}
+                  className={cn(
+                    "absolute left-0 top-0 flex w-full min-w-max",
+                    selectedSymbol === row.original.symbol && "bg-slate-50 dark:bg-slate-900",
+                  )}
+                  style={{
+                    transform: `translateY(${virtualRow.start}px)`,
+                    height: virtualRow.size,
+                  }}
+                  onClick={() => setSelectedSymbol(row.original.symbol)}
+                >
+                  {row.getVisibleCells().map((cell, columnIndex) => (
+                    <GridCell
+                      key={cell.id}
+                      cell={cell}
+                      rowIndex={virtualRow.index}
+                      colIndex={columnIndex}
+                      active={
+                        activeCell?.rowIndex === virtualRow.index &&
+                        activeCell.columnId === cell.column.id
+                      }
+                      onSelect={() => selectCell(virtualRow.index, cell.column.id)}
+                    />
+                  ))}
+                </div>
+              );
+            })
+          )}
         </div>
       </div>
 
       {menu ? (
         <div
-          className="fixed z-40 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl"
+          className="fixed z-40 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-xl"
           style={{ left: menu.x, top: menu.y }}
         >
           <button
             type="button"
-            className="w-full rounded-xl px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+            className="w-full rounded-xl px-3 py-2 text-left text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 dark:bg-slate-900"
             onClick={() => {
               togglePinnedColumn(menu.columnId);
               setMenu(null);
