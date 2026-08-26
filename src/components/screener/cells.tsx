@@ -21,8 +21,8 @@ export const WatchlistButton = memo(function WatchlistButton({
       className={cn(
         "grid h-7 w-7 place-items-center rounded-full border text-xs transition-colors",
         isActive
-          ? "border-amber-400 bg-amber-100 text-amber-700"
-          : "border-slate-300 bg-white text-slate-400 hover:text-slate-700",
+          ? "border-amber-400 dark:border-amber-500/50 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400"
+          : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300",
       )}
       onClick={(event) => {
         event.stopPropagation();
@@ -45,8 +45,8 @@ export const SymbolCell = memo(function SymbolCell({
     <div className="flex items-center gap-3">
       <WatchlistButton symbol={symbol} />
       <div className="min-w-0">
-        <div className="font-semibold text-slate-900">{symbol}</div>
-        <div className="truncate text-xs text-slate-500">{companyName}</div>
+        <div className="font-semibold text-slate-900 dark:text-slate-50">{symbol}</div>
+        <div className="truncate text-xs text-slate-500 dark:text-slate-400">{companyName}</div>
       </div>
     </div>
   );
