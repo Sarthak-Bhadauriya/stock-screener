@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ColorType, CrosshairMode, LineStyle, createChart } from "lightweight-charts";
+import { ColorType, CrosshairMode, LineStyle, createChart, CandlestickSeries, LineSeries } from "lightweight-charts";
 import { fetchStock, fetchStockFundamentals, fetchStockHistory } from "@/lib/api";
 import { formatCrore, formatInr, formatPercent } from "@/lib/formatters";
 import {
@@ -165,7 +165,7 @@ export function StockChart({ symbol }: { symbol: string | null }) {
       timeScale: { borderColor: gridColor, visible: false },
     });
 
-    const candleSeries = chart.addCandlestickSeries({
+    const candleSeries = chart.addSeries(CandlestickSeries, {
       upColor: "#16a34a",
       downColor: "#dc2626",
       borderVisible: false,
@@ -184,34 +184,34 @@ export function StockChart({ symbol }: { symbol: string | null }) {
     );
 
     if (indicators.sma) {
-      const sma20Series = chart.addLineSeries({ color: "#0f766e", lineWidth: 1.5 });
-      const sma50Series = chart.addLineSeries({ color: "#2563eb", lineWidth: 1.5 });
-      const sma200Series = chart.addLineSeries({ color: "#7c3aed", lineWidth: 1.5 });
+      const sma20Series = chart.addSeries(LineSeries, { color: "#0f766e", lineWidth: 2 });
+      const sma50Series = chart.addSeries(LineSeries, { color: "#2563eb", lineWidth: 2 });
+      const sma200Series = chart.addSeries(LineSeries, { color: "#7c3aed", lineWidth: 2 });
       sma20Series.setData(renderedCandles.map((candle, index) => ({ time: candle.time, value: overlaySeries.sma20[index] ?? candle.close })).slice(19));
       sma50Series.setData(renderedCandles.map((candle, index) => ({ time: candle.time, value: overlaySeries.sma50[index] ?? candle.close })).slice(49));
       sma200Series.setData(renderedCandles.map((candle, index) => ({ time: candle.time, value: overlaySeries.sma200[index] ?? candle.close })).slice(199));
     }
 
     if (indicators.ema) {
-      const ema12Series = chart.addLineSeries({ color: "#f97316", lineWidth: 1.5, lineStyle: LineStyle.Dashed });
-      const ema26Series = chart.addLineSeries({ color: "#0f172a", lineWidth: 1.5, lineStyle: LineStyle.Dotted });
+      const ema12Series = chart.addSeries(LineSeries, { color: "#f97316", lineWidth: 2, lineStyle: LineStyle.Dashed });
+      const ema26Series = chart.addSeries(LineSeries, { color: "#0f172a", lineWidth: 2, lineStyle: LineStyle.Dotted });
       ema12Series.setData(renderedCandles.map((candle, index) => ({ time: candle.time, value: overlaySeries.ema12[index] ?? candle.close })).slice(11));
       ema26Series.setData(renderedCandles.map((candle, index) => ({ time: candle.time, value: overlaySeries.ema26[index] ?? candle.close })).slice(25));
     }
 
     if (indicators.bollinger) {
-      const upperSeries = chart.addLineSeries({ color: "#8b5cf6", lineWidth: 1 });
-      const middleSeries = chart.addLineSeries({ color: "#a78bfa", lineWidth: 1 });
-      const lowerSeries = chart.addLineSeries({ color: "#8b5cf6", lineWidth: 1 });
+      const upperSeries = chart.addSeries(LineSeries, { color: "#8b5cf6", lineWidth: 1 });
+      const middleSeries = chart.addSeries(LineSeries, { color: "#a78bfa", lineWidth: 1 });
+      const lowerSeries = chart.addSeries(LineSeries, { color: "#8b5cf6", lineWidth: 1 });
       upperSeries.setData(renderedCandles.map((candle, index) => ({ time: candle.time, value: overlaySeries.bollinger.upper[index] ?? candle.close })).slice(19));
       middleSeries.setData(renderedCandles.map((candle, index) => ({ time: candle.time, value: overlaySeries.bollinger.middle[index] ?? candle.close })).slice(19));
       lowerSeries.setData(renderedCandles.map((candle, index) => ({ time: candle.time, value: overlaySeries.bollinger.lower[index] ?? candle.close })).slice(19));
     }
 
     if (indicators.rsi) {
-      const rsiSeries = rsiChart.addLineSeries({ color: "#0ea5e9", lineWidth: 2 });
-      const overboughtSeries = rsiChart.addLineSeries({ color: "#ef4444", lineWidth: 1, lineStyle: LineStyle.Dashed });
-      const oversoldSeries = rsiChart.addLineSeries({ color: "#22c55e", lineWidth: 1, lineStyle: LineStyle.Dashed });
+      const rsiSeries = rsiChart.addSeries(LineSeries, { color: "#0ea5e9", lineWidth: 2 });
+      const overboughtSeries = rsiChart.addSeries(LineSeries, { color: "#ef4444", lineWidth: 1, lineStyle: LineStyle.Dashed });
+      const oversoldSeries = rsiChart.addSeries(LineSeries, { color: "#22c55e", lineWidth: 1, lineStyle: LineStyle.Dashed });
       rsiSeries.setData(renderedCandles.map((candle, index) => ({ time: candle.time, value: overlaySeries.rsi[index] ?? 50 })).slice(14));
       overboughtSeries.setData(renderedCandles.map((candle) => ({ time: candle.time, value: 70 })));
       oversoldSeries.setData(renderedCandles.map((candle) => ({ time: candle.time, value: 30 })));
