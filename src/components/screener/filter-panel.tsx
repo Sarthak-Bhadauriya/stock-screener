@@ -53,6 +53,7 @@ function RangeFilter({ definition, activeFilter }: { definition: FilterDefinitio
           min={definition.min}
           max={definition.max}
           value={value[0] ?? ""}
+          placeholder="Min"
           className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
           onChange={(event) => setPart(0, event.target.value)}
         />
@@ -62,6 +63,7 @@ function RangeFilter({ definition, activeFilter }: { definition: FilterDefinitio
           min={definition.min}
           max={definition.max}
           value={value[1] ?? ""}
+          placeholder="Max"
           className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
           onChange={(event) => setPart(1, event.target.value)}
         />

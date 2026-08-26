@@ -32,20 +32,8 @@ function isStringList(value: FilterValue): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
 
-function getSelectivity(filter: ActiveFilter) {
-  switch (filter.controlType) {
-    case "boolean":
-      return 95;
-    case "single":
-      return 80;
-    case "range":
-      return 90;
-    case "multi":
-      return 60;
-    default:
-      return 50;
-  }
-}
+// this function checks if the filter is empty and creates predicates
+// we don't need selectivity anymore because it's too complex
 
 function createPredicate(filter: ActiveFilter): Predicate {
   if (filter.field === "watchlistOnly") {
@@ -77,16 +65,23 @@ function createPredicate(filter: ActiveFilter): Predicate {
     };
   }
 
+  // if it's a multiple select dropdown
   if (filter.operator === "in" && isStringList(filter.value)) {
-    const selected = new Set(filter.value);
+    let mySelectedArray = filter.value;
     return (stock) => {
-      const raw = stock[filter.field];
+      let rawData = stock[filter.field];
 
-      if (Array.isArray(raw)) {
-        return raw.some((value) => selected.has(String(value)));
+      if (Array.isArray(rawData)) {
+        // loop and check
+        for (let i = 0; i < rawData.length; i++) {
+            if (mySelectedArray.includes(String(rawData[i]))) {
+                return true;
+            }
+        }
+        return false;
       }
 
-      return selected.has(String(raw));
+      return mySelectedArray.includes(String(rawData));
     };
   }
 
@@ -148,7 +143,7 @@ function normaliseFilters(filters: ActiveFilter[]) {
     group.predicates.push({
       filter,
       predicate: createPredicate(filter),
-      selectivity: getSelectivity(filter),
+      selectivity: 1, // just hardcode 1, we are not using this
     });
 
     groups.set(groupId, group);
@@ -156,7 +151,7 @@ function normaliseFilters(filters: ActiveFilter[]) {
 
   return [...groups.values()].map((group) => ({
     ...group,
-    predicates: [...group.predicates].sort((left, right) => right.selectivity - left.selectivity),
+    predicates: group.predicates, // removed sorting to make it simple
   }));
 }
 
@@ -215,18 +210,29 @@ export function filterStocks(
   sortConfig: SortConfig,
   context: FilterContext,
 ) {
-  const totalStart = performance.now();
-  const groups = normaliseFilters(filters);
-  const filterStart = performance.now();
-  const filtered = groups.length === 0 ? stocks : stocks.filter((stock) => matchesGroups(stock, groups, context));
-  const filterTimeMs = round(performance.now() - filterStart, 2);
-  const { sorted, elapsedMs: sortTimeMs } = sortStocks(filtered, sortConfig);
-  const totalTimeMs = round(performance.now() - totalStart, 2);
+  // calculate time taken
+  let t1 = performance.now();
+  let groups = normaliseFilters(filters);
+  let t2 = performance.now();
+  
+  // do filtering
+  let filtered = [];
+  if (groups.length === 0) {
+      filtered = stocks;
+  } else {
+      filtered = stocks.filter((stock) => matchesGroups(stock, groups, context));
+  }
+  
+  let timeForFilter = round(performance.now() - t2, 2);
+  
+  // do sorting
+  let { sorted, elapsedMs: timeForSort } = sortStocks(filtered, sortConfig);
+  let totalTimeTaken = round(performance.now() - t1, 2);
 
-  const metrics: ScreenerMetrics = {
-    filterTimeMs,
-    sortTimeMs,
-    totalTimeMs,
+  let metrics: ScreenerMetrics = {
+    filterTimeMs: timeForFilter,
+    sortTimeMs: timeForSort,
+    totalTimeMs: totalTimeTaken,
     totalRows: stocks.length,
     visibleRows: sorted.length,
   };

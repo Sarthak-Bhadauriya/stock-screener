@@ -76,13 +76,24 @@ export const useStockStore = create<StockStoreState>()(
         }),
       upsertFilter: (filter) =>
         set((state) => {
-          const existingIndex = state.activeFilters.findIndex((item) => item.id === filter.id);
-          if (existingIndex >= 0) {
-            state.activeFilters[existingIndex] = filter;
-            return;
+          // find if filter exists already
+          let foundIt = false;
+          let indexOfFilter = -1;
+          for (let i = 0; i < state.activeFilters.length; i++) {
+              if (state.activeFilters[i].id === filter.id) {
+                  foundIt = true;
+                  indexOfFilter = i;
+                  break;
+              }
           }
-
-          state.activeFilters.push(filter);
+          
+          if (foundIt == true) {
+            // update existing
+            state.activeFilters[indexOfFilter] = filter;
+          } else {
+            // add new
+            state.activeFilters.push(filter);
+          }
         }),
       setFilters: (filters) =>
         set((state) => {
@@ -90,7 +101,14 @@ export const useStockStore = create<StockStoreState>()(
         }),
       removeFilter: (filterId) =>
         set((state) => {
-          state.activeFilters = state.activeFilters.filter((filter) => filter.id !== filterId);
+          // create a new array without the deleted filter
+          let newFiltersArray = [];
+          for (let i = 0; i < state.activeFilters.length; i++) {
+              if (state.activeFilters[i].id !== filterId) {
+                  newFiltersArray.push(state.activeFilters[i]);
+              }
+          }
+          state.activeFilters = newFiltersArray;
         }),
       clearAllFilters: () =>
         set((state) => {
@@ -120,12 +138,27 @@ export const useStockStore = create<StockStoreState>()(
         }),
       toggleWatchlist: (symbol) =>
         set((state) => {
-          if (state.watchlist.includes(symbol)) {
-            state.watchlist = state.watchlist.filter((item) => item !== symbol);
-            return;
+          // check if symbol is in watchlist
+          let isPresent = false;
+          for (let index = 0; index < state.watchlist.length; index++) {
+              if (state.watchlist[index] === symbol) {
+                  isPresent = true;
+              }
           }
-
-          state.watchlist.push(symbol);
+          
+          if (isPresent) {
+            // remove it
+            let temp = [];
+            for (let i = 0; i < state.watchlist.length; i++) {
+                if (state.watchlist[i] !== symbol) {
+                    temp.push(state.watchlist[i]);
+                }
+            }
+            state.watchlist = temp;
+          } else {
+            // add it
+            state.watchlist.push(symbol);
+          }
         }),
       setFilterPanelCollapsed: (value) =>
         set((state) => {

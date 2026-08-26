@@ -55,7 +55,7 @@ export function ScreenerHeader({
           </div>
           <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
             <div className="text-xs uppercase tracking-[0.2em] text-slate-500">Filter time</div>
-            <div className="mt-1 text-lg font-semibold text-slate-900">{filterTimeMs.toFixed(2)}ms</div>
+            <div suppressHydrationWarning className="mt-1 text-lg font-semibold text-slate-900">{filterTimeMs.toFixed(2)}ms</div>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
             <div className="text-xs uppercase tracking-[0.2em] text-slate-500">WebSocket</div>
